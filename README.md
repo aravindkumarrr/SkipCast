@@ -1,3 +1,5 @@
+![Front Page Screenshot](docs\images\Frontpage.png)
+
 # SkipCast
 
 SkipCast is a localhost player for long YouTube videos. It shows sponsor reads, transitions, creator calls to action, and optional intro/outro segments on the timeline. It can skip them automatically or ask first.
@@ -23,6 +25,8 @@ The launcher creates `.venv`, installs the Python requirements, builds the front
 5. Below the player, search the transcript and click a line to seek. Use **Paste transcript manually** if captions are unavailable or you want to supply your own. Prefer lines like `[03:15] We return to the interview.` or `[01:03:15] We return to the interview.`
 6. Use **Q** for the sortable queue, **S** for the sleep timer, **T** for focus mode, **V** for thumbnail-only listening, **C** for captions, and **?** for all bindings. The queue retains entries after playback and advances in their current order. Keyboard reordering uses Space, arrow keys, and Space again.
 7. Open **Your library** with **U** to resume a video, filter or select history, and manage keys. Use the checkboxes, drag a rectangle over the rows, Shift-click for a range, or Ctrl/Cmd-click to toggle a row.
+
+![Proof of Concept](docs\images\POC.png)
 
 ## Optional provider keys
 
@@ -53,3 +57,5 @@ npm run build
 ```
 
 On macOS or Linux use `.venv/bin/python -m pytest`. The backend tests use an isolated database and fake provider responses for rate limiting and JSON validation. The Vitest suite covers skip-loop prevention, prompt dismissal, and deliberate rewinds.
+
+Note: The project does not claim ownership of the video, and it was used solely for demonstrating proof of concept. The link to the video is ![here](https://www.youtube.com/watch?v=zoGoRBYKQrg&t=12s)
