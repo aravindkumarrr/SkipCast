@@ -27,6 +27,7 @@ The launcher creates `.venv`, installs the Python requirements, builds the front
 7. Open **Your library** with **U** to resume a video, filter or select history, and manage keys. Use the checkboxes, drag a rectangle over the rows, Shift-click for a range, or Ctrl/Cmd-click to toggle a row.
 
 ![Proof of Concept](docs/images/POC.png)
+<sub>Note: The project does not claim ownership of the video, and it was used solely for demonstrating proof of concept. The link to the video is <a href="https://www.youtube.com/watch?v=zoGoRBYKQrg&amp;t=12s">here</a>.</sub>
 
 ## Optional provider keys
 
@@ -58,4 +59,3 @@ npm run build
 
 On macOS or Linux use `.venv/bin/python -m pytest`. The backend tests use an isolated database and fake provider responses for rate limiting and JSON validation. The Vitest suite covers skip-loop prevention, prompt dismissal, and deliberate rewinds.
 
-Note: The project does not claim ownership of the video, and it was used solely for demonstrating proof of concept. The link to the video is [here](https://www.youtube.com/watch?v=zoGoRBYKQrg&t=12s)
