@@ -33,6 +33,8 @@ import { useAnalysisSession } from './components/Shell/useAnalysisSession'
 import { UserPage } from './components/UserPage/UserPage'
 import { actions, type Action } from './lib/actions'
 import { api } from './lib/api'
+import { cloudTranscript } from './lib/cloudTranscript'
+import { hosted } from './lib/runtime'
 import { actionTitle, bindings, normalizeKey } from './lib/shortcuts'
 import { useLibrary } from './state/library'
 import { useQueue } from './state/queue'
@@ -103,7 +105,7 @@ export function App() {
   )
   const usage = useUsage(
     settings.model,
-    !!video && ['llm', 'budget', 'paused', 'done'].includes(data.stage),
+    !hosted && !!video && ['llm', 'budget', 'paused', 'done'].includes(data.stage),
   )
   const capture = useCallback((value: number) => {
     playhead.current = value
@@ -279,7 +281,8 @@ export function App() {
   }
   async function saveSettings(next: Settings) {
     await useSettings.getState().save(next)
-    if (video && next.language !== settings.language)
+    if (video && hosted) await session.mutate('/analysis', 'GET')
+    else if (video && next.language !== settings.language)
       await session.mutate('/analysis?refresh=true', 'POST')
   }
   function dispatch(name: Action) {
@@ -483,7 +486,7 @@ export function App() {
                   <SettingsPopover
                     settings={settings}
                     save={saveSettings}
-                    budget={(draft, change) => (
+                    budget={hosted ? undefined : (draft, change) => (
                       <Budget draft={draft} change={change} />
                     )}
                   />
@@ -569,7 +572,7 @@ export function App() {
                 />
               )}
               <div className="analysis-actions">
-                <button
+                {!hosted && <button
                   className="text-button"
                   onClick={() => void session.pause().catch(report)}
                   disabled={data.stage === 'done' || data.stage === 'idle'}
@@ -582,7 +585,7 @@ export function App() {
                   {session.paused || data.stage === 'paused'
                     ? 'Resume analysis'
                     : 'Pause analysis'}
-                </button>
+                </button>}
                 <button
                   className="text-button"
                   onClick={() =>
@@ -591,9 +594,9 @@ export function App() {
                       .catch(report)
                   }
                 >
-                  <RotateCw size={14} /> Re-analyze
+                  <RotateCw size={14} /> {hosted ? 'Refresh markers' : 'Re-analyze'}
                 </button>
-                <label className="checkbox">
+                {!hosted && <label className="checkbox">
                   <input
                     type="checkbox"
                     checked={data.skip_llm}
@@ -604,7 +607,7 @@ export function App() {
                     }
                   />{' '}
                   Skip LLM for this video
-                </label>
+                </label>}
               </div>
             </section>
             {editing && (
@@ -630,7 +633,9 @@ export function App() {
               time={time}
               segments={visible}
               seek={seek}
-              paste={(text) => session.mutate('/transcript', 'PUT', { text })}
+              paste={async (text) =>
+                session.mutate('/transcript', 'PUT', hosted ? cloudTranscript(text) : { text })
+              }
             />
           </div>
         </main>

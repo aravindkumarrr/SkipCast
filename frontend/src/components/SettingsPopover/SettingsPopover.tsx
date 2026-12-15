@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { hosted } from '../../lib/runtime'
 import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { actions, labels, type Action } from '../../lib/actions'
 import { bindings, normalizeKey } from '../../lib/shortcuts'
@@ -143,7 +144,7 @@ export function SettingsPopover({
               onChange={(e) => change({ captions: e.target.checked })}
             />
           </label>
-          <label>
+          {!hosted && <label>
             Preferred language{' '}
             <input
               maxLength={16}
@@ -152,7 +153,7 @@ export function SettingsPopover({
               value={draft.language}
               onChange={(e) => change({ language: e.target.value })}
             />
-          </label>
+          </label>}
           <label>
             Size (px){' '}
             <input

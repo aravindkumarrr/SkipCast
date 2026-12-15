@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { api } from '../../lib/api'
+import { hosted } from '../../lib/runtime'
 import { useAnalysis } from '../../state/analysis'
 import type { Analysis } from '../../types'
 
@@ -76,15 +77,18 @@ export function useAnalysisSession(id: string, time: React.RefObject<number>) {
           })
         }
       }
-      if (!abort.signal.aborted) timer = setTimeout(() => void tick(), 850)
+      if (!hosted && !abort.signal.aborted)
+        timer = setTimeout(() => void tick(), 850)
     }
-    window.addEventListener('pagehide', release)
+    if (!hosted) window.addEventListener('pagehide', release)
     void tick(true)
     return () => {
       abort.abort()
       clearTimeout(timer)
-      window.removeEventListener('pagehide', release)
-      release()
+      if (!hosted) {
+        window.removeEventListener('pagehide', release)
+        release()
+      }
     }
   }, [id])
   return {
