@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
 import { URL as NodeURL } from 'node:url'
@@ -81,6 +82,30 @@ test('only an opt-in loopback session can bypass Access during local development
   const rejected = await call(env, '/api/queue', 'PUT', [], { Origin: 'https://example.org' })
   assert.equal(rejected.status, 403)
   assert.equal((await call(env, '/api/queue', 'PUT', [])).status, 200)
+})
+
+test('HTTPS password login challenges Safari and protects pages, assets, and APIs', async () => {
+  const password = 'sample_password_with_at_least_24_characters'
+  const env = {
+    ...environment(),
+    SKIPCAST_PASSWORD_SHA256: createHash('sha256').update(password).digest('hex'),
+  }
+  async function visit(path: string, value?: string, protocol = 'https') {
+    return worker.fetch(new Request(protocol + '://skipcast.example.workers.dev' + path, {
+      headers: value ? { Authorization: 'Basic ' + btoa(value) } : {},
+    }), env)
+  }
+
+  for (const path of ['/', '/assets/app.js', '/api/history']) {
+    const blocked = await visit(path)
+    assert.equal(blocked.status, 401)
+    assert.match(blocked.headers.get('www-authenticate') ?? '', /^Basic realm="SkipCast"/)
+    assert.equal(blocked.headers.get('cache-control'), 'private, no-store')
+    assert.equal((await visit(path, 'skipcast:' + password)).status, 200)
+  }
+  assert.equal((await visit('/api/history', 'someone-else:' + password)).status, 401)
+  assert.equal((await visit('/api/history', 'skipcast:invalid_password_over_24_chars')).status, 401)
+  assert.equal((await visit('/', 'skipcast:' + password, 'http')).status, 403)
 })
 
 test('queue, settings, and history round-trip through D1-shaped persistence', async () => {

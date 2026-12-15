@@ -1,6 +1,6 @@
 import { defaults } from '../../frontend/src/lib/settingsDefaults.ts'
 import type { Analysis, HistoryItem, Override, QueueItem, Segment, Settings, TranscriptLine, VideoMeta } from '../../frontend/src/types.ts'
-import { crossOrigin, owner, type AccessConfig } from './auth.ts'
+import { crossOrigin, owner, passwordEnabled, type AccessConfig } from './auth.ts'
 import { history, HttpError, overrides, queue, readJson, settings, transcript, videoIds } from './input.ts'
 import { mergeSegments } from './segments.ts'
 import { Store } from './state.ts'
@@ -65,7 +65,6 @@ async function route(request: Request, url: URL, env: Env, store: Store): Promis
   if (!path.startsWith('/api/')) {
     if (!isGet) throw new HttpError(405, 'Method not allowed.')
     const response = await env.ASSETS.fetch(request)
-    if (path !== '/') return response
     const copy = new Response(response.body, response)
     copy.headers.set('Cache-Control', 'private, no-store')
     return copy
@@ -124,8 +123,19 @@ async function route(request: Request, url: URL, env: Env, store: Store): Promis
 export default {
   async fetch(request: Request, env: Env) {
     const account = await owner(request, env)
-    if (!account)
-      return json({ detail: 'Access denied. Sign in through the Cloudflare Access policy for SkipCast.' }, 403)
+    if (!account) {
+      if (passwordEnabled(request, env)) {
+        return new Response('Sign in to SkipCast.', {
+          status: 401,
+          headers: {
+            'WWW-Authenticate': 'Basic realm="SkipCast", charset="UTF-8"',
+            'Cache-Control': 'private, no-store',
+            'Content-Type': 'text/plain; charset=utf-8',
+          },
+        })
+      }
+      return json({ detail: 'Access denied. Sign-in needs to be configured for this deployment.' }, 403)
+    }
     try {
       return await route(request, new URL(request.url), env, new Store(env.DB, account))
     } catch (error) {
