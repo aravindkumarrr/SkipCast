@@ -13,7 +13,7 @@ npm ci --prefix frontend
 npm ci --prefix cloud
 cd cloud
 npm run build
-npx wrangler login --scopes account:read user:read workers:write d1:write
+npx wrangler login --scopes account:read user:read workers:write workers_scripts:write d1:write
 npx wrangler d1 create skipcast --update-config=false
 ```
 
