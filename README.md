@@ -16,6 +16,8 @@ The launcher creates `.venv`, installs the Python requirements, builds the front
 
 `make start` is equivalent. Use `make dev` or `python run.py --dev` for the Vite frontend at **http://127.0.0.1:5173** and a reloading FastAPI backend. After editing frontend source, run `npm run build` in `frontend/` to update a production build.
 
+For private access from your phone while the computer is off, see the [Cloudflare Free setup](cloud/README.md).
+
 ## Watch and edit
 
 1. Paste a YouTube watch, short, Shorts, or live link, or an 11-character video ID.
@@ -58,4 +60,3 @@ npm run build
 ```
 
 On macOS or Linux use `.venv/bin/python -m pytest`. The backend tests use an isolated database and fake provider responses for rate limiting and JSON validation. The Vitest suite covers skip-loop prevention, prompt dismissal, and deliberate rewinds.
-

@@ -8,6 +8,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import type { FormEvent, Ref } from 'react'
+import { hosted } from '../../lib/runtime'
 
 export function TopBar({
   watching,
@@ -179,7 +180,7 @@ export function Landing({
       </section>
       <footer className="landing-footer">
         <span>
-          <i /> Running locally
+          <i /> {hosted ? 'Private cloud' : 'Running locally'}
         </span>
       </footer>
     </main>

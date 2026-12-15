@@ -1,0 +1,23 @@
+{
+  "name": "skipcast-cloud",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm --prefix ../frontend run build -- --mode cloud",
+    "check": "tsc --noEmit",
+    "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/*.test.ts",
+    "dev": "wrangler dev --ip 127.0.0.1 --var LOCAL_DEVELOPMENT:1",
+    "deploy": "npm run build && wrangler deploy --config wrangler.local.jsonc",
+    "deploy:git": "node scripts/configure.mjs && wrangler deploy --config wrangler.local.jsonc",
+    "preview:bundle": "npm run build && wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "jose": "^6.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.0",
+    "wrangler": "^4.0.0"
+  }
+}

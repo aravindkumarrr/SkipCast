@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useDialogFocus } from '../Shell/useDialogFocus'
+import { hosted } from '../../lib/runtime'
 import type { HistoryItem } from '../../types'
 import { History } from './History'
 import { KeyPanel } from './KeyPanel'
@@ -44,7 +45,7 @@ export function UserPage({
           </button>
         </header>
         <History items={history} open={open} remove={remove} />
-        <KeyPanel />
+        {!hosted && <KeyPanel />}
       </section>
     </div>
   )
